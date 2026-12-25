@@ -37,9 +37,18 @@ WE 的安装路径会自动找常见的 Steam 目录，找不到的话在设置�
 
 ## 开发
 
+核心逻辑（壁纸分析、排版生成、校验、PNG 解码、指纹缓存、WE 路径解析）
+是 Rust 写的，在 `rust-core/`，编译成 `lib/folia_atmosphere_core.wasm`。
+Folium 的入口本身是 JS、宿主没有原生模块接口，所以 `index.cjs` /
+`client.mjs` / `lib/core.cjs` 只剩薄壳：加载 WASM、搬运数据、渲染歌词。
+
 ```sh
-node --check index.cjs && node --check client.mjs
-node --test "tests/*.test.*"   # 25 个单元测试
+# 改了 Rust 核心后重新编译 WASM
+cd rust-core && cargo test
+cargo build --release --target wasm32-unknown-unknown
+cp target/wasm32-unknown-unknown/release/folia_atmosphere_core.wasm ../lib/
+cd .. && node --check index.cjs && node --check client.mjs
+node --test "tests/*.test.*"   # 25 个单元测试（经 WASM 跑）
 ```
 
 `preview.png` 是拿原型示例图凑的，不是实机截图，上市场前会在 Windows 实机上换掉。
@@ -112,9 +121,18 @@ The code is all here if you want to check.
 
 ## Development
 
+The core logic (wallpaper analysis, layout generation, validation, PNG
+decoding, fingerprint cache, WE path parsing) is Rust, in `rust-core/`,
+compiled to `lib/folia_atmosphere_core.wasm`. Folium entries are JS and
+the host has no native-module interface, so `index.cjs` / `client.mjs` /
+`lib/core.cjs` are thin shells: load the WASM, move data, render lyrics.
+
 ```sh
-node --check index.cjs && node --check client.mjs
-node --test "tests/*.test.*"   # 25 unit tests
+cd rust-core && cargo test
+cargo build --release --target wasm32-unknown-unknown
+cp target/wasm32-unknown-unknown/release/folia_atmosphere_core.wasm ../lib/
+cd .. && node --check index.cjs && node --check client.mjs
+node --test "tests/*.test.*"   # 25 unit tests, through the WASM
 ```
 
 `preview.png` is a stand-in from a prototype example, not a real
