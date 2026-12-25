@@ -1,4 +1,4 @@
-# AI 壁纸歌词（Folia Atmosphere）
+# 壁纸入歌（Folia Atmosphere）
 
 自己用 Wallpaper Engine 壁纸听歌时，歌词老挡着人物脸，就写了这个模组。
 
