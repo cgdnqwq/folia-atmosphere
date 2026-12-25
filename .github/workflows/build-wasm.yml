@@ -1,0 +1,28 @@
+name: build-wasm
+on:
+  push:
+    paths: ['rust-core/**', '.github/workflows/build-wasm.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - name: Test and build Rust core
+        working-directory: rust-core
+        run: |
+          cargo test
+          cargo build --release --target wasm32-unknown-unknown
+          cp target/wasm32-unknown-unknown/release/folia_atmosphere_core.wasm ../lib/
+      - name: Commit wasm if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add lib/folia_atmosphere_core.wasm
+          git diff --cached --quiet || git commit -m "build: update folia_atmosphere_core.wasm"
+          git push
